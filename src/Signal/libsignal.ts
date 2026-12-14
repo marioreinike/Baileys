@@ -58,7 +58,10 @@ export function makeLibSignalRepository(
 	const parsedKeys = auth.keys as SignalKeyStoreWithTransaction
 	const migratedSessionCache = new LRUCache<string, true>({
 		ttl: 3 * 24 * 60 * 60 * 1000, // 7 days
-		ttlAutopurge: true,
+		// ttlAutopurge arms a 3-day setTimeout per set() that is never cleared,
+		// pinning this cache (and every stopped socket's copy) in memory for 3 days.
+		// Bound the cache by size instead; expired entries are still dropped on read.
+		max: 10_000,
 		updateAgeOnGet: true
 	})
 
